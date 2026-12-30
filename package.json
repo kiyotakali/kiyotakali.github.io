@@ -1,0 +1,8 @@
+{
+  "name":"ken-summer-road",
+  "private":true,
+  "type":"module",
+  "scripts":{"build":"node build.mjs","bundle":"node build.mjs --standalone"},
+  "dependencies":{"three":"0.180.0"},
+  "devDependencies":{"esbuild":"0.27.7"}
+}

@@ -10,16 +10,20 @@ python3 -m http.server 4000
 
 Then open <http://127.0.0.1:4000/>.
 
-## Content structure
+## Editing the homepage
 
-- `index.html`: biography, publications, experience, project, education, and service
-- `images/`: profile and page-specific media
-- `assets/css/main.css`: exact compiled stylesheet from the referenced Jiazhe Wei template
-- `assets/css/latest-components.css`: latest publication-link and three-project-card components synced from the reference template
-- `assets/js/main.min.js`: original AcadHomepage runtime
-- `assets/js/custom-scripts.js`: original navigation, background, sidebar, news, and publication interactions
-- `assets/js/github-stars.js`: live GitHub star-count enhancement for PosterCopilot and Miru
+GitHub Pages serves the root of `master`. The page is static and works without a build server.
 
-## Theme attribution
+- Update personal information and links in `index.html`, and layout in `style.css`.
+- The avatar and illustrations are in `assets/art/`. Project clips and publication figures are in `assets/work/` and `assets/pub/`.
+- The animation and navigation source is in `src/`. After editing it, run `npm ci` and `npm run build` with Node.js 20 or newer. Commit the updated `assets/journey.js` with the source.
+- Run `npm run bundle` for an optional single-file preview.
+- The `ARIO/` demo has its own entry point. Existing URLs in `images/` and the earlier theme assets remain available.
 
-This static adaptation directly reuses the compiled layout and styling of the MIT-licensed [JiazheWei.github.io](https://github.com/JiazheWei/JiazheWei.github.io) template, which is based on [AcadHomepage](https://github.com/RayeRen/acad-homepage.github.io). Personal content and assets are maintained in this repository. See [LICENSE](LICENSE).
+## Credits
+
+The current layout takes inspiration from [Jiazhe Wei’s homepage](https://jiazhewei.github.io/). Font and Three.js licenses are included in `assets/fonts/` and `assets/three-LICENSE.txt`.
+
+### Earlier theme attribution
+
+The earlier homepage directly reused the compiled layout and styling of the MIT-licensed [JiazheWei.github.io](https://github.com/JiazheWei/JiazheWei.github.io) template, which is based on [AcadHomepage](https://github.com/RayeRen/acad-homepage.github.io). Personal content and assets are maintained in this repository. See [LICENSE](LICENSE).
