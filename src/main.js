@@ -83,14 +83,46 @@ if(window.IntersectionObserver){
   }
   document.documentElement.classList.add('js')
 }
+// Keep the 80×72 artwork on its own pixel grid. The field is limited to 1080px
+// for the scenery and would otherwise resample the face twice on HiDPI screens.
 const art=new Map()
+const traveler=document.createElement('canvas'),ink=traveler.getContext('2d')
+traveler.id='traveler'
+sky.append(traveler)
+let pixelRatio=1,roadScale=1,roadScaleY=1,lastSprite=null
+function drawTraveler(frame,x,y,s){
+  const scale=s*roadScale*pixelRatio
+  const w=round(frame.width*scale),h=round(frame.height*scale)
+  if(w!==traveler.width||h!==traveler.height){
+    traveler.width=w;traveler.height=h
+    lastSprite=null
+  }
+  const [ax,ay]=ACTORS.hero.anchor
+  const left=round(round(x)*roadScale*pixelRatio-w+ax*scale)
+  const top=round(round(y)*roadScaleY*pixelRatio-ay*scale)
+  traveler.style.transform='translate('+left/pixelRatio+'px,'+top/pixelRatio+'px)'
+  if(frame===lastSprite)return
+  lastSprite=frame
+  traveler.style.width=w/pixelRatio+'px'
+  traveler.style.height=h/pixelRatio+'px'
+  ink.setTransform(-1,0,0,1,w,0)
+  ink.clearRect(0,0,w,h)
+  ink.imageSmoothingEnabled=scale<1
+  ink.drawImage(frame,0,0,w,h)
+}
 function actor(name,x,y,s,action,phase){
-  const frame=floor(wrap(phase,8)),id=name+action+frame
+  const beat=wrap(phase,8)
+  // Shorten just the shut-eye hold. Keep the original eight poses and breath cycle.
+  const blink=name==='hero'&&action==='idle'&&beat>=5&&beat<6
+  const frame=blink&&beat<5.27?4:blink&&beat>=5.73?6:floor(beat)
+  const id=name+action+frame
   if(!art.has(id))art.set(id,actorFrame(name,action,frame))
   const [ax,ay]=ACTORS[name].anchor
   ctx.save();ctx.translate(round(x),round(y));ctx.scale(-s,s)
   oval(ctx,'#45253d65',0,.6,22,3.2)
-  ctx.drawImage(art.get(id),-ax,-ay);ctx.restore()
+  if(name==='hero')drawTraveler(art.get(id),x,y,s)
+  else ctx.drawImage(art.get(id),-ax,-ay)
+  ctx.restore()
 }
 function swallows(c,x,y,t,s){
   c.save();c.translate(x,y);c.scale(s,s)
@@ -170,6 +202,10 @@ function resize(){
   const factor=Math.min(1.4,1080/sky.clientWidth)
   field.width=round(sky.clientWidth*factor)
   field.height=round(sky.clientHeight*factor)
+  roadScale=sky.clientWidth/field.width
+  roadScaleY=sky.clientHeight/field.height
+  pixelRatio=window.devicePixelRatio||1
+  lastSprite=null
   refresh()
 }
 addEventListener('scroll',refresh,{passive:true})

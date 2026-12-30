@@ -45,6 +45,7 @@ header.scrolled .word{visibility:visible;opacity:1;transform:none}
 .sky img{object-fit:fill}
 .sky:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#00235130,transparent 22%),radial-gradient(ellipse at 59% 45%,#003b9c55,transparent 48%);pointer-events:none}
 #field{image-rendering:pixelated;z-index:1}
+#traveler{position:absolute;left:0;top:0;z-index:2;pointer-events:none;image-rendering:pixelated}
 .page-edge{background:#fffdf3;z-index:-1;clip-path:polygon(0 0,40.7% 0,18% 100%,0 100%)}
 .page-edge::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,#b1935b0e 0 1px,transparent 1px 36px),repeating-linear-gradient(90deg,#b1935b0e 0 1px,transparent 1px 36px);mask-image:linear-gradient(to top,#000 0%,transparent 50%)}
 .calendar{position:absolute;left:6%;top:10%;display:flex;gap:.32em;align-items:center;color:var(--ink);font:500 clamp(30px,3.2vw,64px)/1 var(--serif);letter-spacing:-.04em}

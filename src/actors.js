@@ -70,7 +70,7 @@ const deg = Math.PI / 180, TAU = Math.PI * 2;
 /* -------------------------------------------------------------------- hero */
 const INK = '#1b1619';
 const HAIR = ['#2c2930', '#48434b', '#6d6268'], SKIN = ['#eba377', '#ffd2a2', '#ffe3bd'], SHIRT = ['#bdb2c4', '#f6efe9', '#ffffff'];
-const RED = ['#93192a', '#d92a2c', '#f0503c'], PANTS = ['#443a3d', '#62544f', '#7b6861'], PANTS_FAR = ['#252429', '#34323a', '#403d46'];
+const RED = ['#93192a', '#d92a2c', '#f0503c'], PANTS = ['#443a3d', '#62544f', '#7b6861'], PANTS_FAR = ['#2c2629', '#3d3436', '#4b4141'];
 const BOOT = ['#5f3428', '#8b5033', '#b57443'], BOOT_FAR = ['#48281f', '#67402f', '#7d5039'], BAG = ['#74411f', '#a4622d', '#c98744'];
 const LINE = { hair: '#17141a', skin: '#4a2a24', shirt: '#33293a', red: '#430c18', pants: '#1a171b', boot: '#28150f', bag: '#30170c' };
 
@@ -84,6 +84,21 @@ const HAIR_SHAPE = [
 ];
 const FACE = [[243, 250], [243, 410], [262, 446], [304, 476], [398, 476], [444, 456], [484, 404], [520, 384], [534, 356], [522, 330], [488, 326], [470, 250]];
 const FRINGE = [[180, 240], [244, 392], [238, 304], [262, 296], [272, 246], [284, 262], [294, 304], [326, 330], [348, 292], [356, 240], [378, 290], [424, 312], [440, 374], [474, 378], [476, 342], [494, 322], [560, 330], [560, 150], [240, 150]];
+
+// Hand-placed details of the face, one character per pixel, drawn facing left like the rest of the sheet.
+// EYE: k lash and pupil, w catchlight, b and n the warm lower iris.   SMILE: starts two pixels in front of the leading eye.
+const EYE = ['kk', 'wk', 'kk', 'bn'];
+const SMILE = ['d..d', '.dd.'];
+// SHINE: the band of light across the crown. Its top-left pixel sits 2 left of and 9 above the leading eye,
+// and it only ever lightens the middle hair tone, so it can never spill over an outline or the face.
+const SHINE = [
+  '....dddddd..dddd..',
+  '...dd.....dd......',
+];
+function shine(s, ex, ey) {
+  const mid = C(HAIR[1]), hi = C(HAIR[2]);
+  SHINE.forEach((r, j) => [...r].forEach((ch, i) => { const x = ex - 2 + i, y = ey - 9 + j, k = y * s.w + x; if (ch === 'd' && s.d[k] === mid) s.d[k] = hi; }));
+}
 
 function head(s, ox, oy, { wind = [0, 0], blink = false, mouth = 'open' }) {
   const at = (pts, w = 0) => pts.map(([X, Y, k = 0]) => { const [x, y] = K(X, Y); return [x + ox + wind[0] * k * w, y + oy + wind[1] * k * w]; });
@@ -100,23 +115,23 @@ function head(s, ox, oy, { wind = [0, 0], blink = false, mouth = 'open' }) {
   // large quiet shadow under the crown, then a broken band of light
   front.tint(at([[566, 262], [660, 232], [660, 420], [520, 420], [520, 330], [486, 316], [470, 286], [520, 300]]), HAIR[0]);
   front.tint(at([[176, 296], [214, 262], [224, 310], [246, 392], [200, 392]]), HAIR[0]).tint(at([[262, 280], [274, 236], [296, 300], [330, 336], [352, 286], [330, 296], [306, 262]]), HAIR[0]).tint(at([[404, 288], [430, 296], [452, 336], [474, 344], [476, 380], [436, 376]]), HAIR[0]);
-  front.tint(at([[236, 206], [262, 176], [286, 172], [282, 200], [256, 212]]), HAIR[2]).tint(at([[300, 166], [350, 172], [352, 200], [304, 200]]), HAIR[2]).tint(at([[376, 186], [438, 176], [460, 202], [424, 214], [384, 208]]), HAIR[2]).tint(at([[452, 168], [500, 146], [520, 166], [474, 190]]), HAIR[2]);
+  // (the light on the hair is placed by hand below, see SHINE)
   s.lay(front, null);
   // the few strand lines that matter
   const g = s.part().poly(outer, HAIR[1]), ln = s.part(); ln.d.set(g.d);
   const strand = (pts, c) => { const q = s.part(); q.d.set(front.d); const b = q.d.slice(); q.line(at(pts), c); for (let i = 0; i < b.length; i++) if (q.d[i] !== b[i]) s.d[i] = q.d[i]; };
   strand([[290, 186], [270, 244]], HAIR[0]); strand([[458, 196], [500, 250], [566, 262]], LINE.hair); strand([[366, 104], [348, 150]], HAIR[0]); strand([[560, 150], [586, 188], [628, 214]], HAIR[0]);
-  strand([[318, 84], [334, 118]], HAIR[2]);
+  shine(s, Math.round(K(278, 0)[0] + ox - 1), Math.round(K(0, 316)[1] + oy));
   // contour between fringe and skin
   s.lay(s.part(), null);
   for (let y = 1; y < s.h; y++) for (let x = 0; x < s.w; x++) { const i = y * s.w + x; if (f.d[i] && !front.d[i] && front.d[i - s.w]) s.d[i] = C(SKIN[0]); }
   // features, placed pixel by pixel
   const [ex, ey] = [Math.round(K(278, 0)[0] + ox - 1), Math.round(K(0, 316)[1] + oy)], q = s.part();
-  if (blink) for (const x of [ex, ex + 6]) q.px(x - (x === ex ? 0 : 0), ey + 3, INK).px(x + 1, ey + 3, INK);
-  else for (const x of [ex, ex + 6]) for (let j = 0; j < 4; j++) { q.px(x, ey + j, j === 0 ? '#2b2228' : INK); q.px(x + 1, ey + j, j === 3 ? '#4d3b3c' : INK); }
+  if (blink) for (const x of [ex, ex + 6]) q.px(x, ey + 3, INK).px(x + 1, ey + 3, INK);
+  else for (const x of [ex, ex + 6]) q.map(EYE, x, ey, { k: INK, w: '#ffffff', b: '#7b4a3a', n: '#4d3b3c' });
   q.map(['.kk', 'kkk', 'kss', '.k.'], ex + 11, ey + 1, { k: SKIN[1], s: SKIN[0] });
   if (mouth === 'open') q.map(['ddd', 'drr', 'drr'], ex + 3, ey + 5, { d: '#6b1f22', r: '#e2604f' });
-  else if (mouth === 'smile') q.map(['d..', '.dd'], ex + 2, ey + 5, { d: '#a34a38' });
+  else if (mouth === 'smile') q.map(SMILE, ex + 2, ey + 5, { d: '#a34a38' });
   q.px(ex + 8, ey + 5, '#f7a583').px(ex + 9, ey + 5, '#f7a583').px(ex - 1, ey + 5, '#f7a583');
   s.lay(q, null);
 }
@@ -146,8 +161,8 @@ function leg(s, h, a, ang, l1, l2, far, cuff = 0.9) {
   s.lay(p, LINE.pants); return k;
 }
 const HAND = { // palms and fingers, 1:1
-  reach: [['...hh..', 'hh.hhh.', '.hhhhhh', 'hhhhshh', '..hhshh', '.hhhhh.', '.h.hh..'], 6, 3],
-  grab: [['...hhh.', '.hhhhhh', 'hhhhhhh', '..hhhhs', '.hhhhs.', 'hh.hh..', '...h...'], 6, 2],
+  reach: [['..hh...', '.hhhhh.', 'hhhhhhh', '.hhhhsh', 'hhhhhs.', '.hhhh..'], 6, 3],
+  grab: [['...hh..', '.hhhhhh', 'hhhhhhs', '.hhhhs.', 'hhhhh..', '.hh....'], 6, 2],
   fist: [['hhh', 'hhhs', 'hhss'], 1, 1],
   rest: [['.hhh', 'hhhh', 'hhhs', 'hhss', '.hs.'], 2, 0],
 };
