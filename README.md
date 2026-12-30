@@ -16,7 +16,7 @@ GitHub Pages serves the root of `master`. The page is static and works without a
 
 - Update personal information and links in `index.html`, and layout in `style.css`.
 - The avatar and illustrations are in `assets/art/`. Project clips and publication figures are in `assets/work/` and `assets/pub/`.
-- The animation and navigation source is in `src/`. After editing it, run `npm ci` and `npm run build` with Node.js 20 or newer. Commit the updated `assets/journey.js` with the source.
+- The animation and navigation source is in `src/`. After editing it or `style.css`, run `npm ci` and `npm run build` with Node.js 20 or newer. The build refreshes the asset versions in `index.html`. Commit that file and any changes to `assets/journey.js` with the source.
 - Run `npm run bundle` for an optional single-file preview.
 - The `ARIO/` demo has its own entry point. Existing URLs in `images/` and the earlier theme assets remain available.
 

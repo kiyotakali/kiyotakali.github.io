@@ -112,7 +112,7 @@ details[open] summary{padding-bottom:1.12em}
 .by{font-size:.87em;line-height:1.59;color:#4b5865}
 .by b{color:#0c386e;font-weight:850;background:linear-gradient(to top,#bee1f999 38%,transparent 38%)}
 .out{margin-top:1.18em;font-size:.89em;font-weight:760;gap:1.5em}
-.out a:after{content:"↗";font-size:.95em;margin-left:.2em}
+.out a:not(.stars)::after{content:"↗";font-size:.95em;margin-left:.2em}
 .out a:hover,.note a:hover,footer a:hover{text-decoration:underline;text-underline-offset:.24em}
 .note{font-size:.91em;margin-top:1.6em}
 .note a{font-weight:750}
@@ -138,8 +138,7 @@ details[open] summary{padding-bottom:1.12em}
 .games article p{font-size:.91em;line-height:1.55;margin:0 0 1.25em}
 .games .out{margin-top:auto;color:#ffdf93;gap:.4em 1.25em}
 .games .stars{display:inline-flex;align-items:center;gap:.36em;line-height:1.7;font-variant-numeric:tabular-nums}
-.games .stars::before{content:"";width:1.04em;height:1.04em;background:#ffd66c;clip-path:polygon(40% 0,60% 0,60% 19%,70% 19%,70% 35%,100% 35%,100% 52%,87% 52%,87% 64%,76% 64%,76% 80%,86% 80%,86% 100%,65% 100%,65% 89%,55% 89%,55% 80%,45% 80%,45% 89%,35% 89%,35% 100%,14% 100%,14% 80%,24% 80%,24% 64%,13% 64%,13% 52%,0 52%,0 35%,30% 35%,30% 19%,40% 19%)}
-.games .stars::after{content:none}
+.games .stars svg{display:block;flex:none;width:1.18em;height:1.18em}
 #talks{display:grid;grid-template-columns:1.2fr 1fr;gap:7%}
 #talks h2{font-size:clamp(44px,4.9vw,84px)}
 #talks .dates li{grid-template-columns:25% auto}

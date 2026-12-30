@@ -1,4 +1,5 @@
 // Always start with the published snapshot, including for offline and no-script visitors.
+const minStars = 100
 const maxAge = 30 * 60 * 1000
 const validCount = n => Number.isSafeInteger(n) && n >= 0
 
@@ -6,9 +7,11 @@ async function update(link) {
   const repo = link.pathname.split('/').slice(1, 3).join('/')
   const key = 'ken:stars:' + repo
   function show(count) {
-    const value = count.toLocaleString('en-US')
-    link.textContent = value
-    link.setAttribute('aria-label', value + (count === 1 ? ' GitHub star' : ' GitHub stars'))
+    link.hidden = count < minStars
+    const value = link.hidden ? '' : count.toLocaleString('en-US')
+    link.querySelector('span').textContent = value
+    if (link.hidden) link.removeAttribute('aria-label')
+    else link.setAttribute('aria-label', value + ' GitHub stars')
   }
   try {
     const cached = JSON.parse(localStorage.getItem(key))
