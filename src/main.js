@@ -1,3 +1,4 @@
+import {trackStars} from './stars.js'
 import {actorFrame,ACTORS} from './actors.js'
 import {makeProps} from './props.js'
 import {sin,cos,round,floor,limit,oval,poly,star,wrap} from './drawing.js'
@@ -41,6 +42,7 @@ function highlight(){
     if(nav.scrollWidth>nav.clientWidth)nav.scrollTo({left:a.offsetLeft-nav.offsetLeft-(nav.clientWidth-a.offsetWidth)/2,behavior:reduced.matches?'instant':'smooth'})
   }else nav.scrollLeft=0
 }
+trackStars($('#projects'))
 const filter=$('.filter')
 filter.hidden=false
 for(let button of $$('.filter button'))button.addEventListener('click',()=>{
